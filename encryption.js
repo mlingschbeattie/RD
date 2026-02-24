@@ -8,17 +8,10 @@ const nextActivityBtn = document.getElementById("next-activity-btn");
 
 const activityId = "encryption";
 
-// Initialize button state
 if (nextActivityBtn) {
-  if (getCompletionStatus(activityId)) {
-    nextActivityBtn.classList.remove("disabled");
-    nextActivityBtn.removeAttribute("aria-disabled");
-    nextActivityBtn.removeAttribute("tabindex");
-  } else {
-    nextActivityBtn.classList.add("disabled");
-    nextActivityBtn.setAttribute("aria-disabled", "true");
-    nextActivityBtn.setAttribute("tabindex", "-1");
-  }
+  nextActivityBtn.classList.remove("disabled");
+  nextActivityBtn.removeAttribute("aria-disabled");
+  nextActivityBtn.removeAttribute("tabindex");
 }
 
 // ELI5: This function is like a secret code machine! 

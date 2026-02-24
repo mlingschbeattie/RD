@@ -67,23 +67,17 @@ if (quizListEl) {
   });
 }
 
-// Initialize button state
 if (nextActivityBtn) {
-  if (getCompletionStatus(activityId)) {
-    nextActivityBtn.classList.remove("disabled");
-    nextActivityBtn.removeAttribute("aria-disabled");
-    nextActivityBtn.removeAttribute("tabindex");
-  } else {
-    nextActivityBtn.classList.add("disabled");
-    nextActivityBtn.setAttribute("aria-disabled", "true");
-    nextActivityBtn.setAttribute("tabindex", "-1");
-  }
+  nextActivityBtn.classList.remove("disabled");
+  nextActivityBtn.removeAttribute("aria-disabled");
+  nextActivityBtn.removeAttribute("tabindex");
 }
 
 if (gradeQuizBtn && quizResultEl) {
   gradeQuizBtn.addEventListener("click", () => {
     let correctCount = 0;
     let allAnswered = true;
+    const feedbackItems = [];
 
     quizQuestions.forEach((q, questionIndex) => {
       const checked = document.querySelector(
@@ -91,17 +85,29 @@ if (gradeQuizBtn && quizResultEl) {
       );
       if (!checked) {
         allAnswered = false;
+        feedbackItems.push(`Q${questionIndex + 1}: Answer this one to see the explanation.`);
         return;
       }
       const choice = parseInt(checked.value, 10);
       if (choice === q.correctIndex) {
         correctCount++;
+        feedbackItems.push(`Q${questionIndex + 1}: ✅ Correct — ${q.explanation}`);
+      } else {
+        feedbackItems.push(`Q${questionIndex + 1}: ❌ ${q.explanation}`);
       }
     });
 
     if (!allAnswered) {
       quizResultEl.textContent = "Please answer all questions!";
       quizResultEl.className = "result bad";
+      const details = document.createElement("ul");
+      details.className = "explanation-list";
+      feedbackItems.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        details.appendChild(li);
+      });
+      quizResultEl.appendChild(details);
       return;
     }
 
@@ -121,5 +127,14 @@ if (gradeQuizBtn && quizResultEl) {
     } else {
       quizResultEl.className = "result bad";
     }
+
+    const details = document.createElement("ul");
+    details.className = "explanation-list";
+    feedbackItems.forEach(item => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      details.appendChild(li);
+    });
+    quizResultEl.appendChild(details);
   });
 }

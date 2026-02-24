@@ -7,11 +7,10 @@ const activityId = "linux_terminal";
 // ELI5: This keeps track of whether you've completed this super cool terminal challenge!
 let isActivityCompleted = getCompletionStatus(activityId);
 
-// ELI5: If you haven't finished this challenge yet, the 'Next Activity' button will be a bit sleepy.
-if (!isActivityCompleted) {
-  nextActivityBtn.classList.add("disabled");
-  nextActivityBtn.setAttribute("aria-disabled", "true");
-  nextActivityBtn.setAttribute("tabindex", "-1");
+if (nextActivityBtn) {
+  nextActivityBtn.classList.remove("disabled");
+  nextActivityBtn.removeAttribute("aria-disabled");
+  nextActivityBtn.removeAttribute("tabindex");
 }
 
 // ELI5: We'll count how many correct commands you've entered to see if you're a terminal pro!
@@ -34,12 +33,12 @@ if (terminalOutput && terminalInput) {
       switch (command) {
         case "ls":
           // ELI5: 'ls' is like asking the computer, "What files and folders are in this drawer?"
-          result = "activities.html common.js careers.html cybersecurity.html index.html sectors.html styles.css";
+          result = "documents/  photos/  notes.txt  assignments/  readme.txt";
           completedCommands.add('ls');
           break;
         case "pwd":
           // ELI5: 'pwd' tells you, "Where am I right now in the computer's filing system?"
-          result = "/home/user/roadshow";
+          result = "/home/cyber_student";
           completedCommands.add('pwd');
           break;
         case "whoami":
@@ -49,7 +48,7 @@ if (terminalOutput && terminalInput) {
           break;
         case "help":
           // ELI5: 'help' is super useful! It's like asking for a cheat sheet of commands you can use.
-          result = "Available commands: ls, pwd, whoami, clear, help";
+          result = "Available commands: ls, pwd, whoami, cd, cat, mkdir, clear, help";
           completedCommands.add('help');
           break;
         case "clear":
@@ -59,9 +58,23 @@ if (terminalOutput && terminalInput) {
         case "":
           result = "";
           break;
+        case "cat notes.txt":
+        case "cat readme.txt":
+          result = "Welcome, cyber_student! Keep exploring — type 'help' to see all commands.";
+          break;
+        case "mkdir":
+          result = "mkdir: missing operand. Try: mkdir myfolder";
+          break;
         default:
-          // ELI5: Uh oh! The computer doesn't understand that command. Maybe a typo or a secret command it doesn't know yet?
-          result = `command not found: ${command}`;
+          if (command.startsWith("mkdir ")) {
+            result = `mkdir: Directory '${command.slice(6)}' created (simulated).`;
+          } else if (command.startsWith("cd ")) {
+            result = `cd: Changed directory to '${command.slice(3)}' (simulated).`;
+          } else if (command.startsWith("cat ")) {
+            result = `cat: ${command.slice(4)}: No such file or directory`;
+          } else {
+            result = `bash: ${command}: command not found`;
+          }
       }
       const resultLine = document.createElement("div");
       resultLine.textContent = result;

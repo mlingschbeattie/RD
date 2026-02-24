@@ -5,17 +5,10 @@ const nextActivityBtn = document.getElementById("next-activity-btn");
 
 const activityId = "xss_challenge";
 
-// Initialize button state
 if (nextActivityBtn) {
-  if (getCompletionStatus(activityId)) {
-    nextActivityBtn.classList.remove("disabled");
-    nextActivityBtn.removeAttribute("aria-disabled");
-    nextActivityBtn.removeAttribute("tabindex");
-  } else {
-    nextActivityBtn.classList.add("disabled");
-    nextActivityBtn.setAttribute("aria-disabled", "true");
-    nextActivityBtn.setAttribute("tabindex", "-1");
-  }
+  nextActivityBtn.classList.remove("disabled");
+  nextActivityBtn.removeAttribute("aria-disabled");
+  nextActivityBtn.removeAttribute("tabindex");
 }
 
 if (xssInput && xssDisplayBtn && xssOutput) {
@@ -37,26 +30,36 @@ if (xssInput && xssDisplayBtn && xssOutput) {
 
   xssDisplayBtn.addEventListener("click", () => {
     const message = xssInput.value;
-    // WARNING: Do NOT do this in real applications. This is for demonstration only.
-    // In a real app, always sanitize user input before displaying it.
-    xssOutput.innerHTML = `<p>Your message: </p>${message}`;
+    const lowerMsg = message.toLowerCase();
 
-    // Check if the input contains a script tag that would trigger an alert
-    if (message.toLowerCase().includes("<script>alert('xss')</script>")) {
-      // This is a simulated success for demonstration purposes if the alert was not actually triggered by innerHTML
-      // If the alert was triggered by the override, the completion is handled there.
-      // This provides a fallback for direct detection.
-      if (!getCompletionStatus(activityId)) { // Only if not already completed by the alert override
-        xssOutput.innerHTML = `<p class="result good">XSS Successful! You found a way to inject code! This shows how dangerous XSS can be!</p>`;
-        if (nextActivityBtn) {
-          nextActivityBtn.classList.remove("disabled");
-          nextActivityBtn.removeAttribute("aria-disabled");
-          nextActivityBtn.removeAttribute("tabindex");
-          saveCompletionStatus(activityId, true);
-        }
+    // Detect script tag — browser strips it silently, so we catch it here
+    const hasScriptTag = lowerMsg.includes("<script");
+    const isExactXss = lowerMsg.includes("<script>alert('xss')</script>") ||
+                       lowerMsg.includes('<script>alert("xss")</script>');
+
+    if (isExactXss) {
+      // Classic XSS payload — show educational success message
+      xssOutput.innerHTML = `<p class="result good">⭐ XSS Detected! Your script tag was injected! On a real (vulnerable) website, this could pop an alert or steal data. This shows why developers always sanitize user input!</p>`;
+      if (nextActivityBtn && !getCompletionStatus(activityId)) {
+        nextActivityBtn.classList.remove("disabled");
+        nextActivityBtn.removeAttribute("aria-disabled");
+        nextActivityBtn.removeAttribute("tabindex");
+        saveCompletionStatus(activityId, true);
       }
-    } else if (!getCompletionStatus(activityId)) {
-      xssOutput.innerHTML += `<p class="result ok">Try typing: &lt;script&gt;alert('XSS')&lt;/script&gt;</p>`;
+    } else if (hasScriptTag) {
+      // Script tag present but not the exact payload — explain what happened
+      xssOutput.innerHTML = `<p class="result ok">🛡️ Your &lt;script&gt; tag was blocked! The browser stripped it before it could run. This is what a sanitizer does — it removes dangerous code to protect users. Try typing: <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code> for the full demo!</p>`;
+    } else if (message.trim() === "") {
+      xssOutput.innerHTML = `<p class="result ok">Type something first! Try: <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code></p>`;
+    } else {
+      // Harmless text — show it safely using textContent, then suggest XSS
+      const safe = document.createElement("span");
+      safe.textContent = message;
+      xssOutput.innerHTML = `<p>Your message: </p>`;
+      xssOutput.querySelector("p").appendChild(safe);
+      if (!getCompletionStatus(activityId)) {
+        xssOutput.innerHTML += `<p class="result ok">That's safe text! Now try injecting code: <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code></p>`;
+      }
     }
   });
 

@@ -2,36 +2,46 @@
 const sqlUsernameInput = document.getElementById("sql-username");
 const sqlPasswordInput = document.getElementById("sql-password");
 const sqlLoginBtn = document.getElementById("sql-login-btn");
+const sqlHintBtn = document.getElementById("sql-hint-btn");
+const sqlHintEl = document.getElementById("sql-hint");
 const sqlResultEl = document.getElementById("sql-result");
 const nextActivityBtn = document.getElementById("next-activity-btn");
 
 const activityId = "sql_injection";
 
-// Initialize button state
 if (nextActivityBtn) {
-  if (getCompletionStatus(activityId)) {
-    nextActivityBtn.classList.remove("disabled");
-    nextActivityBtn.removeAttribute("aria-disabled");
-    nextActivityBtn.removeAttribute("tabindex");
-  } else {
-    nextActivityBtn.classList.add("disabled");
-    nextActivityBtn.setAttribute("aria-disabled", "true");
-    nextActivityBtn.setAttribute("tabindex", "-1");
-  }
+  nextActivityBtn.classList.remove("disabled");
+  nextActivityBtn.removeAttribute("aria-disabled");
+  nextActivityBtn.removeAttribute("tabindex");
+}
+
+// Reveal / hide hint toggle
+if (sqlHintBtn && sqlHintEl) {
+  sqlHintBtn.addEventListener("click", () => {
+    const hidden = sqlHintEl.style.display === "none";
+    sqlHintEl.style.display = hidden ? "block" : "none";
+    sqlHintBtn.textContent = hidden ? "Hide Hint" : "💡 Reveal Hint";
+  });
 }
 
 if (sqlLoginBtn && sqlResultEl && sqlUsernameInput && sqlPasswordInput) {
   sqlLoginBtn.addEventListener("click", () => {
-    const username = sqlUsernameInput.value;
+    const username = sqlUsernameInput.value.trim();
     const password = sqlPasswordInput.value;
 
-    // Simulate SQL Injection vulnerability
-    // ELI5: We're checking if you typed a special secret code that tricks the login system!
-    if (
-      username === "admin" &&
-      (password === "password" || password === "' OR '1'='1'")
-    ) {
-      sqlResultEl.textContent = "Login successful! You've bypassed the system using SQL Injection! You earned a star!";
+    // Accepted injection strings — match hint exactly, with minor spacing tolerance
+    const injectionStrings = [
+      "' OR '1'='1",
+      "' OR '1' = '1",
+      "' or '1'='1",
+      "' or '1' = '1'",
+      "' OR '1'='1'",
+    ];
+
+    const isInjection = injectionStrings.some(s => password === s);
+
+    if (username === "admin" && isInjection) {
+      sqlResultEl.textContent = "⭐ Login bypassed! You used SQL Injection to trick the login system. Hackers use tricks like this on real websites — that's why secure code is so important!";
       sqlResultEl.className = "result good";
       if (nextActivityBtn) {
         nextActivityBtn.classList.remove("disabled");
@@ -39,8 +49,11 @@ if (sqlLoginBtn && sqlResultEl && sqlUsernameInput && sqlPasswordInput) {
         nextActivityBtn.removeAttribute("tabindex");
         saveCompletionStatus(activityId, true);
       }
+    } else if (password === "") {
+      sqlResultEl.textContent = "Type something in the password field! Need a hint? Click the hint button.";
+      sqlResultEl.className = "result ok";
     } else {
-      sqlResultEl.textContent = "Login failed. Keep trying! Hint: The secret code for the password is \' OR \'1\'=\'1'.";
+      sqlResultEl.textContent = "❌ Login failed. The system didn't recognize that password. Try clicking the hint button!";
       sqlResultEl.className = "result bad";
     }
   });

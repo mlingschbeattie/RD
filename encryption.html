@@ -1,12 +1,13 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <title>Secret Codes & Encryption | Cyber Roadshow</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light-mode");</script>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body data-jcode="The Caesar cipher is ancient — Julius Caesar used it 2,000 years ago to send battle orders! 🏛️ Modern encryption like AES-256 works on the same idea but with math so complex that even the world's fastest computers can't crack it in a lifetime.">
   <div class="binary-bg" aria-hidden="true"></div>
 
   <!-- Navigation -->
@@ -22,6 +23,7 @@
         </div>
       </a>
       <ul class="nav-links">
+        <li><a href="computer_literacy.html" class="nav-link"><span>Internet Safety</span></a></li>
         <li><a href="activities.html" class="nav-link"><span>Activities</span></a></li>
         <li><a href="cybersecurity.html" class="nav-link"><span>About Cyber</span></a></li>
         <li><a href="about_beattie.html" class="nav-link"><span>About Beattie</span></a></li>
@@ -41,6 +43,20 @@
             Want to send secret messages like a spy? This activity is all about encryption, which is how we turn normal messages into secret codes that only special people can read. You'll use a classic code-making method (called a Caesar cipher) to encrypt and decrypt messages. It's like magic, but it's really just clever math!
           </p>
         </div>
+
+        <div class="eli5-box">
+          <button class="eli5-toggle" aria-expanded="false">
+            🧒 ELI5 — What is encryption and why does it matter?
+            <em class="eli5-arrow">▼</em>
+          </button>
+          <div class="eli5-body">
+            <p><strong>Encryption</strong> is like writing a secret message in a code only your friend knows how to read. Even if someone else finds the note, it looks like gibberish to them!</p>
+            <p>The <strong>Caesar cipher</strong> works by shifting each letter by a set number. With a shift of 3: A→D, B→E, C→F... so “Hello” becomes “Khoor”!</p>
+            <p>Modern encryption used on the internet (like HTTPS) works on the same idea but is <em>astronomically</em> more complex, using math that would take computers millions of years to crack without the secret key.</p>
+            <p><strong>You use encryption every day</strong> — when you log into your school account, send a message, or make an online purchase, encryption keeps your data private!</p>
+          </div>
+        </div>
+
         <div class="cards-grid">
           <article class="card">
             <h3>Caesar Cipher</h3>

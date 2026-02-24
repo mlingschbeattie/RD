@@ -3,6 +3,10 @@ const passwordInput = document.getElementById("password-input");
 const passwordResult = document.getElementById("password-result");
 const passwordCheckBtn = document.getElementById("password-check-btn");
 const nextActivityBtn = document.getElementById("next-activity-btn"); // Get the next activity button
+const ruleLength = document.getElementById("rule-length");
+const ruleCase = document.getElementById("rule-case");
+const ruleNumber = document.getElementById("rule-number");
+const ruleSymbol = document.getElementById("rule-symbol");
 
 // Function to save activity completion status
 function saveCompletionStatus(activityId, isCompleted) {
@@ -72,22 +76,27 @@ function strengthMessage(score, length) {
   };
 }
 
+function updateRules(password) {
+  const hasLength = password.length >= 12;
+  const hasCase = /[a-z]/.test(password) && /[A-Z]/.test(password);
+  const hasNumber = /\d/.test(password);
+  const hasSymbol = /[^a-zA-Z0-9]/.test(password);
+
+  if (ruleLength) ruleLength.textContent = `${hasLength ? "✅" : "❌"} At least 12 characters`;
+  if (ruleCase) ruleCase.textContent = `${hasCase ? "✅" : "❌"} Includes uppercase and lowercase letters`;
+  if (ruleNumber) ruleNumber.textContent = `${hasNumber ? "✅" : "❌"} Includes at least one number`;
+  if (ruleSymbol) ruleSymbol.textContent = `${hasSymbol ? "✅" : "❌"} Includes at least one symbol`;
+}
+
 if (passwordCheckBtn && passwordInput && passwordResult) {
   const initial = strengthMessage(0, 0);
   passwordResult.textContent = initial.text;
+  updateRules("");
 
-  // Initialize button state
   if (nextActivityBtn) {
-    const isCompleted = getCompletionStatus("password_strength");
-    if (isCompleted) {
-      nextActivityBtn.classList.remove("disabled");
-      nextActivityBtn.removeAttribute("aria-disabled");
-      nextActivityBtn.removeAttribute("tabindex");
-    } else {
-      nextActivityBtn.classList.add("disabled");
-      nextActivityBtn.setAttribute("aria-disabled", "true");
-      nextActivityBtn.setAttribute("tabindex", "-1");
-    }
+    nextActivityBtn.classList.remove("disabled");
+    nextActivityBtn.removeAttribute("aria-disabled");
+    nextActivityBtn.removeAttribute("tabindex");
   }
 
   passwordCheckBtn.addEventListener("click", () => {
@@ -96,6 +105,7 @@ if (passwordCheckBtn && passwordInput && passwordResult) {
     const message = strengthMessage(score, value.length);
     passwordResult.textContent = message.text;
     passwordResult.className = `result ${message.className}`;
+    updateRules(value);
 
     // If password is very strong, enable next activity and save completion
     if (message.isStrong && nextActivityBtn) {
@@ -105,4 +115,8 @@ if (passwordCheckBtn && passwordInput && passwordResult) {
       saveCompletionStatus("password_strength", true);
     }
   });
+    passwordInput.addEventListener("input", () => {
+      updateRules(passwordInput.value);
+    });
+
 }

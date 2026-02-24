@@ -188,16 +188,49 @@ const phishingButtons = document.querySelectorAll(
 );
 const nextPhishingBtn = document.getElementById("next-activity-btn"); // Get the next activity button
 const newEmailBtn = document.getElementById("next-phishing"); // Renamed for clarity
+const scoreEl = document.getElementById("phishing-score");
+const goalEl = document.getElementById("phishing-goal");
 
-let currentPhishingIndex = 0;
 let correctGuesses = 0;
-const totalPhishingExamples = phishingExamples.length;
+let attempts = 0;
+const masteryTarget = 3;
 const activityId = "phishing_detective";
+let completionSaved = getCompletionStatus(activityId);
 
-function showPhishingExample(index) {
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+const safeExamples = phishingExamples.filter(example => example.answer === "safe");
+const phishingOnlyExamples = phishingExamples.filter(example => example.answer === "phishing");
+
+let safeQueue = shuffle([...safeExamples]);
+let phishingQueue = shuffle([...phishingOnlyExamples]);
+let nextEmailType = Math.random() < 0.5 ? "safe" : "phishing";
+let currentPhishingExample = null;
+
+function getNextExample() {
+  if (nextEmailType === "safe") {
+    if (!safeQueue.length) safeQueue = shuffle([...safeExamples]);
+    const example = safeQueue.pop();
+    nextEmailType = "phishing";
+    return example;
+  }
+
+  if (!phishingQueue.length) phishingQueue = shuffle([...phishingOnlyExamples]);
+  const example = phishingQueue.pop();
+  nextEmailType = "safe";
+  return example;
+}
+
+function showPhishingExample() {
   if (!phishingMessageEl) return;
-  const example = phishingExamples[index];
-  phishingMessageEl.textContent = example.text;
+  currentPhishingExample = getNextExample();
+  phishingMessageEl.textContent = currentPhishingExample.text;
   if (phishingFeedbackEl) {
     phishingFeedbackEl.textContent = "";
     phishingFeedbackEl.className = "result";
@@ -206,50 +239,54 @@ function showPhishingExample(index) {
   phishingButtons.forEach(btn => btn.disabled = false);
 }
 
-// Initialize button state
-if (nextPhishingBtn) {
-  if (getCompletionStatus(activityId)) {
-    nextPhishingBtn.classList.remove("disabled");
-    nextPhishingBtn.removeAttribute("aria-disabled");
-    nextPhishingBtn.removeAttribute("tabindex");
-  } else {
-    nextPhishingBtn.classList.add("disabled");
-    nextPhishingBtn.setAttribute("aria-disabled", "true");
-    nextPhishingBtn.setAttribute("tabindex", "-1");
+function updateScoreUi() {
+  if (scoreEl) {
+    scoreEl.textContent = `${correctGuesses}/${attempts}`;
+  }
+  if (goalEl) {
+    const remaining = Math.max(0, masteryTarget - correctGuesses);
+    goalEl.textContent = remaining > 0
+      ? `Get ${remaining} more correct to earn your mastery star.`
+      : "Mastery unlocked! Keep practicing with more emails.";
   }
 }
 
-if (phishingExamples.length && phishingMessageEl) {
-  showPhishingExample(currentPhishingIndex);
+if (nextPhishingBtn) {
+  nextPhishingBtn.classList.remove("disabled");
+  nextPhishingBtn.removeAttribute("aria-disabled");
+  nextPhishingBtn.removeAttribute("tabindex");
 }
+
+if (phishingExamples.length && phishingMessageEl) {
+  showPhishingExample();
+}
+
+updateScoreUi();
 
 if (phishingButtons.length && phishingFeedbackEl) {
   phishingButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
       const guess = btn.getAttribute("data-answer");
-      const correct = phishingExamples[currentPhishingIndex].answer;
-      const explanation = phishingExamples[currentPhishingIndex].explanation;
+      if (!currentPhishingExample) return;
+      const correct = currentPhishingExample.answer;
+      const explanation = currentPhishingExample.explanation;
+      attempts++;
 
       if (guess === correct) {
         phishingFeedbackEl.textContent = "Awesome, you got it! " + explanation;
         phishingFeedbackEl.className = "result good";
         correctGuesses++;
 
-        if (correctGuesses === totalPhishingExamples) {
-          if (nextPhishingBtn) {
-            nextPhishingBtn.classList.remove("disabled");
-            nextPhishingBtn.removeAttribute("aria-disabled");
-            nextPhishingBtn.removeAttribute("tabindex");
-            saveCompletionStatus(activityId, true);
-            phishingFeedbackEl.textContent += " You've mastered phishing detection! Next challenge unlocked!";
-          }
+        if (!completionSaved && correctGuesses >= masteryTarget) {
+          completionSaved = true;
+          saveCompletionStatus(activityId, true);
+          phishingFeedbackEl.textContent += " 🎉 You reached mastery and earned your star!";
         }
       } else {
         phishingFeedbackEl.textContent = "Not quite, let's learn why. " + explanation;
         phishingFeedbackEl.className = "result bad";
-        // If they get it wrong, reset correct guesses for this example to make them try again
-        correctGuesses = Math.max(0, correctGuesses - 1); // Prevent negative counts
       }
+      updateScoreUi();
       // Disable buttons after an answer to prevent multiple submissions for the same example
       phishingButtons.forEach(b => b.disabled = true);
     });
@@ -258,8 +295,7 @@ if (phishingButtons.length && phishingFeedbackEl) {
 
 if (newEmailBtn) {
   newEmailBtn.addEventListener("click", () => {
-    currentPhishingIndex = (currentPhishingIndex + 1) % phishingExamples.length;
-    showPhishingExample(currentPhishingIndex);
+    showPhishingExample();
     // Re-enable buttons for the new example
     phishingButtons.forEach(btn => btn.disabled = false);
   });
